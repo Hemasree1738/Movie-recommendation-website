@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineMatch - AI Movie & Series Recommendations</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Discover top-rated movies, shows, and series using artificial intelligence. Search by similar movies or explore genres, and find where to stream them for free.">
+  <meta name="keywords" content="movie recommendations, TV series suggestions, stream free movies, Tubi, Pluto TV, AI movie recommendations, CineMatch">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Ambient background glow elements -->
+  <div class="glow-bg glow-purple"></div>
+  <div class="glow-bg glow-cyan"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo" id="logo-btn">
+        <div class="logo-icon">
+          <i data-lucide="film"></i>
+        </div>
+        <span>Cine<span>Match</span></span>
+      </div>
+
+      <div class="header-actions">
+        <!-- API Connection Status Badge -->
+        <div class="status-badge" id="api-status">
+          <span class="status-dot"></span>
+          <span class="status-text">Checking API...</span>
+        </div>
+
+        <button class="icon-btn" id="settings-toggle" title="Gemini API Settings">
+          <i data-lucide="settings"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Settings Drawer Modal -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="settings-drawer">
+      <div class="drawer-header">
+        <h3><i data-lucide="sliders"></i> Engine Settings</h3>
+        <button class="close-btn" id="settings-close">&times;</button>
+      </div>
+      <div class="drawer-body">
+        <p class="drawer-desc">By default, CineMatch uses a high-quality local movie database. To enable unlimited AI-driven dynamic recommendations and live streaming searches, connect your Gemini API Key.</p>
+        
+        <div class="form-group">
+          <label for="gemini-key">Gemini API Key</label>
+          <div class="input-wrapper">
+            <i data-lucide="key"></i>
+            <input type="password" id="gemini-key" placeholder="AIzaSy...">
+          </div>
+          <p class="help-text">Your key is stored locally in your browser and sent directly to the local backend.</p>
+        </div>
+
+        <div class="drawer-actions">
+          <button class="btn btn-secondary" id="key-clear">Clear Key</button>
+          <button class="btn btn-primary" id="key-save">Save & Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Wrapper -->
+  <main class="main-container">
+    <!-- Screen 1: Search Form Screen -->
+    <div id="screen-search" class="screen">
+      <!-- Hero Section -->
+      <section class="hero">
+        <h1 class="hero-title">Find Your Next <span class="gradient-text">Cinematic Escape</span></h1>
+        <p class="hero-subtitle">Our AI movie assistant helps you discover top-rated movies and TV shows, with custom matches and direct paths to stream them for free.</p>
+      </section>
+
+      <!-- Interactive Workspace Grid -->
+      <section class="workspace">
+        <!-- Search Controller Sidebar (Filters) -->
+        <aside class="sidebar-card">
+          <div class="card-header">
+            <i data-lucide="sliders-horizontal"></i>
+            <h2>Preferences</h2>
+          </div>
+          <div class="card-body">
+            <!-- Filter: Media Type -->
+            <div class="filter-group">
+              <label>Type of Content</label>
+              <div class="segmented-control">
+                <input type="radio" name="media-type" id="type-all" value="All" checked>
+                <label for="type-all">All</label>
+                
+                <input type="radio" name="media-type" id="type-movie" value="Movie">
+                <label for="type-movie">Movies</label>
+                
+                <input type="radio" name="media-type" id="type-series" value="TV Series">
+                <label for="type-series">TV Shows</label>
+              </div>
+            </div>
+
+            <!-- Filter: Rating Slider -->
+            <div class="filter-group">
+              <div class="slider-header">
+                <label for="rating-slider">Minimum Rating</label>
+                <span id="rating-val">7.0</span>
+              </div>
+              <input type="range" id="rating-slider" min="0" max="9" step="0.5" value="7.0">
+              <div class="slider-labels">
+                <span>0.0</span>
+                <span>5.0</span>
+                <span>9.0</span>
+              </div>
+            </div>
+
+            <!-- Quick Tip -->
+            <div class="tip-box">
+              <i data-lucide="sparkles"></i>
+              <p>Our search prioritizes critically acclaimed and highly-rated suggestions first!</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Input Panel -->
+        <div class="input-panel">
+          <!-- Search Mode Tabs -->
+          <div class="tabs-nav">
+            <button class="tab-btn active" id="tab-btn-movies">
+              <i data-lucide="clapperboard"></i>
+              Similar Movies
+            </button>
+            <button class="tab-btn" id="tab-btn-genres">
+              <i data-lucide="tags"></i>
+              Curated Genres
+            </button>
+          </div>
+
+          <!-- Mode 1: Similar Movies Input Panel -->
+          <div class="tab-panel active" id="panel-movies">
+            <div class="panel-body">
+              <h3>Enter movies you love:</h3>
+              <p class="panel-desc">We will analyze their themes, stories, and genres to find matching titles.</p>
+              
+              <div class="tags-input-container">
+                <div class="tags-list" id="movie-tags-list">
+                  <!-- Javascript will inject movie tags here -->
+                </div>
+                <input type="text" id="movie-input" placeholder="Type a movie title (e.g. Inception) and press Enter...">
+              </div>
+              <span class="input-hint">Tip: Enter multiple titles to get a more tailored recommendation.</span>
+            </div>
+
+            <div class="panel-footer">
+              <button class="btn btn-primary btn-large btn-glow" id="btn-search-movies">
+                <i data-lucide="sparkles"></i>
+                Find Similar Movies
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode 2: Genre Selector Input Panel -->
+          <div class="tab-panel" id="panel-genres">
+            <div class="panel-body">
+              <h3>Select one or more genres:</h3>
+              <p class="panel-desc">Discover top-rated movies and TV series under your favorite categories.</p>
+              
+              <div class="genres-grid" id="genres-container">
+                <!-- JS will inject genre card choices here -->
+              </div>
+            </div>
+
+            <div class="panel-footer">
+              <button class="btn btn-primary btn-large btn-glow" id="btn-search-genres">
+                <i data-lucide="search"></i>
+                Explore Top Titles
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Screen 2: Results View Screen -->
+    <div id="screen-results" class="screen hidden">
+      <section class="results-section">
+        <div class="results-header">
+          <button class="btn btn-secondary" id="btn-back-to-search">
+            <i data-lucide="arrow-left"></i>
+            Back to Search
+          </button>
+          <div class="results-header-info">
+            <h2 id="results-title">Recommendations</h2>
+            <span class="results-badge" id="results-count">0 Titles</span>
+          </div>
+        </div>
+
+        <!-- Loading Placeholder -->
+        <div class="loading-state hidden" id="results-loading">
+          <div class="spinner-container">
+            <div class="glow-spinner"></div>
+            <i data-lucide="clapperboard" class="spinner-icon"></i>
+          </div>
+          <h4 id="loading-text">Consulting the CineMatch AI...</h4>
+          <p>Analyzing genres, ratings, and scanning free platforms...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="results-empty">
+          <div class="empty-icon">
+            <i data-lucide="film"></i>
+          </div>
+          <h3>No Recommendations Yet</h3>
+          <p>Select your favorite movies or check your preferred genres, adjust your rating slider, and hit the search button to generate recommendations!</p>
+        </div>
+
+        <!-- Error State -->
+        <div class="error-state hidden" id="results-error">
+          <div class="error-icon">
+            <i data-lucide="alert-triangle"></i>
+          </div>
+          <h3>Oops! Something went wrong</h3>
+          <p id="error-message">Could not fetch recommendations. Please check your backend connection or try again.</p>
+        </div>
+
+        <!-- Recommendations Grid -->
+        <div class="results-grid hidden" id="results-grid">
+          <!-- Dynamic Cards Injected Here -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <p>&copy; 2026 CineMatch. Made with passion for film lovers.</p>
+      <div class="footer-links">
+        <span>Powered by FastAPI & Gemini 1.5 Flash</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+</html>
